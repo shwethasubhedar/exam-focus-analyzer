@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Focus Analyzer</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #00c6ff;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background: white;
+            color: black;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📊 Exam Focus Analyzer</h1>
+
+<label>Subject Name</label>
+<input type="text" id="subject">
+
+<label>Number of Units</label>
+<input type="number" id="unitCount">
+
+<button onclick="createUnits()">Create Units</button>
+
+<div id="unitsContainer"></div>
+
+<label>Optional: Paste Pattern / Previous Year Paper</label>
+<textarea id="pattern" rows="5"></textarea>
+
+<button onclick="analyze()">Analyze Importance</button>
+
+<div id="result"></div>
+
+<script>
+
+function createUnits() {
+    let count = document.getElementById("unitCount").value;
+    let container = document.getElementById("unitsContainer");
+    container.innerHTML = "";
+
+    for (let i = 1; i <= count; i++) {
+        container.innerHTML += `
+            <h3>Unit ${i}</h3>
+            <input type="text" placeholder="Unit Name" id="unitName${i}">
+            <textarea rows="5" placeholder="Paste Unit Notes" id="unitNotes${i}"></textarea>
+        `;
+    }
+}
+
+function analyze() {
+
+    let count = document.getElementById("unitCount").value;
+    let units = [];
+    let totalWords = 0;
+
+    for (let i = 1; i <= count; i++) {
+        let name = document.getElementById("unitName" + i).value;
+        let notes = document.getElementById("unitNotes" + i).value;
+
+        let words = notes.trim().split(/\s+/).length;
+
+        units.push({
+            name: name,
+            words: words
+        });
+
+        totalWords += words;
+    }
+
+    units.forEach(unit => {
+        unit.percent = ((unit.words / totalWords) * 100).toFixed(1);
+    });
+
+    units.sort((a, b) => b.percent - a.percent);
+
+    let colors = ["#8B0000", "#FF4C4C", "#FF8C00", "#FFA500", "#FFFF99"];
+
+    let resultHTML = "<table><tr><th>Unit</th><th>Importance %</th></tr>";
+
+    units.forEach((unit, index) => {
+
+        let colorIndex = Math.floor((index / units.length) * 5);
+        if (colorIndex > 4) colorIndex = 4;
+
+        resultHTML += `
+            <tr style="background-color:${colors[colorIndex]}">
+                <td>${unit.name}</td>
+                <td>${unit.percent}%</td>
+            </tr>
+        `;
+    });
+
+    resultHTML += "</table>";
+
+    document.getElementById("result").innerHTML = resultHTML;
+}
+
+</script>
+
+</body>
+</html>
